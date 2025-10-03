@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gerenciamento de Acervo</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- Header -->
+<div class="header">
+    <div class="header-left">
+        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <div class="header-title">BIBLIOTECÁRIO</div>
+    </div>
+    <div class="header-right">
+        <div class="user-info">
+            <div class="user-avatar">👤</div>
+            <span id="nomeUsuarioLogado">Usuário</span>
+        </div>
+        <button class="btn-logout" onclick="fazerLogout()">Sair</button>
+    </div>
+</div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+    <ul class="sidebar-menu">
+        <li class="menu-item">
+            <a class="menu-link active" onclick="showSection('dashboard')">
+                <span class="menu-icon">📊</span>
+                <span>Dashboard</span>
+            </a>
+        </li>
+        <li class="menu-item">
+            <a class="menu-link" onclick="showSection('usuarios')">
+                <span class="menu-icon">👥</span>
+                <span>Usuários</span>
+            </a>
+        </li>
+        <li class="menu-item">
+            <a class="menu-link" onclick="showSection('livros')">
+                <span class="menu-icon">📚</span>
+                <span>Cadastrar Livros</span>
+            </a>
+        </li>
+        <li class="menu-item">
+            <a class="menu-link" onclick="showSection('acervo')">
+                <span class="menu-icon">📖</span>
+                <span>Acervo</span>
+            </a>
+        </li>
+        <li class="menu-item">
+            <a class="menu-link" onclick="showSection('emprestimos')">
+                <span class="menu-icon">🔄</span>
+                <span>Empréstimos</span>
+            </a>
+        </li>
+    </ul>
+</aside>
+
+<!-- Main Content -->
+<main class="main-content" id="mainContent">
+    <!-- Dashboard Section -->
+    <div id="dashboard" class="section active">
+        <div class="hero-section">
+            <div class="breadcrumb">🏠 › Dashboard</div>
+            <h1>Sistema Bibliotecário</h1>
+            <p>Bem-vindo ao Sistema para Controle de Acervo Literário</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card blue">
+                <div class="stat-info">
+                    <div class="stat-number" id="dashTotalLivros">0</div>
+                    <div class="stat-label">Livros Cadastrados</div>
+                    <button class="stat-button" onclick="showSection('acervo')">
+                        Ver todos 📈
+                    </button>
+                </div>
+                <div class="stat-icon">📚</div>
+            </div>
+
+            <div class="stat-card green">
+                <div class="stat-info">
+                    <div class="stat-number" id="dashEmprestados">0</div>
+                    <div class="stat-label">Empréstimos Ativos</div>
+                    <button class="stat-button" onclick="showSection('emprestimos')">
+                        Ver todos 📈
+                    </button>
+                </div>
+                <div class="stat-icon">🔄</div>
+            </div>
+
+            <div class="stat-card red">
+                <div class="stat-info">
+                    <div class="stat-number" id="dashAtrasados">0</div>
+                    <div class="stat-label">Empréstimos Atrasados</div>
+                    <button class="stat-button" onclick="showSection('emprestimos')">
+                        Ver todos 📈
+                    </button>
+                </div>
+                <div class="stat-icon">⚠️</div>
+            </div>
+
+            <div class="stat-card orange">
+                <div class="stat-info">
+                    <div class="stat-number" id="dashUsuarios">0</div>
+                    <div class="stat-label">Usuários Cadastrados</div>
+                    <button class="stat-button" onclick="showSection('usuarios')">
+                        Ver todos 📈
+                    </button>
+                </div>
+                <div class="stat-icon">👥</div>
+            </div>
+        </div>
+
+        <div class="content-box">
+            <div class="box-header">
+                <h2>Empréstimos Recentes</h2>
+            </div>
+            <div id="emprestimosRecentesTable"></div>
+        </div>
+    </div>
+
+    <!-- Usuários Section -->
+    <div id="usuarios" class="section">
+        <div class="hero-section">
+            <div class="breadcrumb">🏠 › Usuários</div>
+            <h1>Cadastro de Usuários</h1>
+            <p>Gerencie os usuários da biblioteca</p>
+        </div>
+
+        <div class="content-box">
+            <div class="alert alert-success" id="successAlertUsuario">
+                ✓ Usuário cadastrado com sucesso!
+            </div>
+
+            <form id="formUsuario">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Nome Completo *</label>
+                        <input type="text" id="nomeUsuario" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>CPF *</label>
+                        <input type="text" id="cpfUsuario" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Telefone</label>
+                        <input type="tel" id="telefoneUsuario">
+                    </div>
+
+                    <div class="form-group">
+                        <label>E-mail</label>
+                        <input type="email" id="emailUsuario">
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Endereço</label>
+                        <input type="text" id="enderecoUsuario">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary">Cadastrar Usuário</button>
+            </form>
+        </div>
+
+        <div class="content-box">
+            <div class="box-header">
+                <h2>Usuários Cadastrados</h2>
+            </div>
+            <div class="search-box">
+                <input type="text" id="searchUsuario" placeholder="🔍 Buscar usuário por nome ou CPF..." onkeyup="buscarUsuarios()">
+            </div>
+            <div id="tabelaUsuarios"></div>
+        </div>
+    </div>
+
+    <!-- Cadastrar Livros Section -->
+    <div id="livros" class="section">
+        <div class="hero-section">
+            <div class="breadcrumb">🏠 › Cadastros</div>
+            <h1>Cadastrar Novo Livro</h1>
+            <p>Adicione novos livros ao acervo</p>
+        </div>
+
+        <div class="content-box">
+            <div class="alert alert-success" id="successAlert">
+                ✓ Livro cadastrado com sucesso!
+            </div>
+
+            <form id="formCadastro">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Título do Livro *</label>
+                        <input type="text" id="titulo" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Autor *</label>
+                        <input type="text" id="autor" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Editora</label>
+                        <input type="text" id="editora">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Ano de Publicação</label>
+                        <input type="number" id="ano" min="1900" max="2025">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Categoria</label>
+                        <select id="categoria">
+                            <option value="">Selecione...</option>
+                            <option value="Romance">Romance</option>
+                            <option value="Ficção">Ficção</option>
+                            <option value="Não-Ficção">Não-Ficção</option>
+                            <option value="Biografia">Biografia</option>
+                            <option value="História">História</option>
+                            <option value="Poesia">Poesia</option>
+                            <option value="Infantil">Infantil</option>
+                            <option value="Técnico">Técnico</option>
+                            <option value="Autoajuda">Autoajuda</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>ISBN</label>
+                        <input type="text" id="isbn">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Quantidade de Exemplares *</label>
+                        <input type="number" id="quantidade" min="1" value="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Valor da Multa Diária (R$) *</label>
+                        <input type="number" id="multaDiaria" step="0.01" min="0" value="2.00" required>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Observações</label>
+                        <textarea id="observacoes" rows="3"></textarea>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary">Cadastrar Livro</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Acervo Section -->
+    <div id="acervo" class="section">
+        <div class="hero-section">
+            <div class="breadcrumb">🏠 › Acervo</div>
+            <h1>Controle de Acervo</h1>
+            <p>Visualize todos os livros cadastrados</p>
+        </div>
+
+        <div class="content-box">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="🔍 Buscar por título, autor, categoria ou ISBN..." onkeyup="buscarLivros()">
+            </div>
+
+            <div id="tabelaLivros"></div>
+        </div>
+    </div>
+
+    <!-- Empréstimos Section -->
+    <div id="emprestimos" class="section">
+        <div class="hero-section">
+            <div class="breadcrumb">🏠 › Empréstimos</div>
+            <h1>Gestão de Empréstimos</h1>
+            <p>Controle todos os empréstimos realizados</p>
+        </div>
+
+        <div class="content-box">
+            <div class="box-header">
+                <h2>Empréstimos Ativos</h2>
+            </div>
+            <div id="tabelaEmprestimosAtivos"></div>
+        </div>
+
+        <div class="content-box">
+            <div class="box-header">
+                <h2>Histórico de Empréstimos</h2>
+            </div>
+            <div id="tabelaHistoricoEmprestimos"></div>
+        </div>
+    </div>
+</main>
+
+<!-- Modal Emprestar Livro -->
+<div id="modalEmprestar" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span class="close-modal" onclick="closeModal('modalEmprestar')">&times;</span>
+            <h2>Realizar Empréstimo</h2>
+        </div>
+        <form id="formEmprestar">
+            <input type="hidden" id="livroIdEmprestar">
+
+            <div class="form-group">
+                <label>Selecione o Usuário *</label>
+                <select id="usuarioEmprestar" required>
+                    <option value="">Selecione um usuário...</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Data de Devolução *</label>
+                <input type="date" id="dataDevolucao" required>
+            </div>
+
+            <div class="form-group">
+                <label>Observações</label>
+                <textarea id="obsEmprestar" rows="3"></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary">Confirmar Empréstimo</button>
+        </form>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
